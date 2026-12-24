@@ -2,6 +2,8 @@
 
 ## 1. Identitas
 
+- Nama : Rizqi Nawaf Putra Rosyadi
+- NIM : 103122430010
 - Nama project: Inventaris Toko
 - Modul: Modul 12 — Testing + Optimisasi Performa
 - Backend: NestJS, Prisma, PostgreSQL
