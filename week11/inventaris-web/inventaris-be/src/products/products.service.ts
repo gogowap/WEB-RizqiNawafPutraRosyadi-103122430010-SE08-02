@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { handlePrismaError } from '../common/prisma-error.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
@@ -10,6 +11,55 @@ export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: QueryProductDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    if (query.lowStock) {
+      const conditions = [Prisma.sql`p."stock" <= p."minStock"`];
+      if (query.categoryId) {
+        conditions.push(Prisma.sql`p."categoryId" = ${query.categoryId}`);
+      }
+      if (query.search) {
+        conditions.push(Prisma.sql`p."name" ILIKE ${`%${query.search}%`}`);
+      }
+
+      return this.prisma.$queryRaw<
+        Array<{
+          id: string;
+          name: string;
+          sku: string;
+          description: string | null;
+          price: number;
+          stock: number;
+          minStock: number;
+          categoryId: string;
+          createdAt: Date;
+          updatedAt: Date;
+          category: {
+            id: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+          };
+        }>
+      >(Prisma.sql`
+        SELECT p."id", p."name", p."sku", p."description", p."price",
+               p."stock", p."minStock", p."categoryId", p."createdAt", p."updatedAt",
+               jsonb_build_object(
+                 'id', c."id",
+                 'name', c."name",
+                 'createdAt', c."createdAt",
+                 'updatedAt', c."updatedAt"
+               ) AS "category"
+        FROM "products" p
+        JOIN "categories" c ON c."id" = p."categoryId"
+        WHERE ${Prisma.join(conditions, ' AND ')}
+        ORDER BY p."createdAt" DESC
+        LIMIT ${limit} OFFSET ${skip}
+      `);
+    }
+
     const products = await this.prisma.product.findMany({
       where: {
         categoryId: query.categoryId,
@@ -19,10 +69,10 @@ export class ProductsService {
       },
       include: { category: true },
       orderBy: { createdAt: 'desc' },
+      skip,
+      take: limit,
     });
-    return query.lowStock
-      ? products.filter((p) => p.stock <= p.minStock)
-      : products;
+    return products;
   }
 
   async findOne(id: string) {

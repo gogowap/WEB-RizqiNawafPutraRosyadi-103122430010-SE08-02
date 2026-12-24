@@ -57,6 +57,17 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Modul 12
+
+Laporan lengkap implementasi testing dan optimisasi performa tersedia di [MODUL-12-LAPORAN.md](./MODUL-12-LAPORAN.md).
+
+Fitur performa yang tersedia:
+
+- Pagination produk menggunakan `page` dan `limit`.
+- Filter `lowStock` dievaluasi di PostgreSQL.
+- Index Prisma untuk `categoryId`, `createdAt`, dan `name`.
+- Logging query Prisma dapat diaktifkan melalui `PRISMA_QUERY_LOG=true`.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
