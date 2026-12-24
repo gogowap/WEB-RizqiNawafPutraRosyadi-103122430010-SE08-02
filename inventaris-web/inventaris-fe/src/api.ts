@@ -1,11 +1,19 @@
 ﻿import type { Category, Product, ProductInput } from "./types";
 import { clearSession, getToken, UNAUTHORIZED_EVENT } from "./auth";
 
-const BASE_URL = "http://localhost:3001";
+const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3001").replace(
+  /\/+$/,
+  "",
+);
 
 export interface AuthResponse {
   accessToken: string;
   user: { id: string; email: string };
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -63,6 +71,12 @@ export const api = {
     request<AuthResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+    }),
+
+  chat: (messages: ChatMessage[]) =>
+    request<{ reply: string }>("/chat", {
+      method: "POST",
+      body: JSON.stringify({ messages }),
     }),
 
   getCategories: () => request<Category[]>("/categories"),

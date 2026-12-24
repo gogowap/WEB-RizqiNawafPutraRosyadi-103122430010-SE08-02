@@ -6,6 +6,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ChatModule } from './chat/chat.module.js';
 import { validateEnv } from './config/validate-env.js';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
 
@@ -17,6 +18,7 @@ import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
     CategoriesModule,
     ProductsModule,
     AuthModule,
+    ChatModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

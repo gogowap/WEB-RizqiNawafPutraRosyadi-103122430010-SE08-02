@@ -64,9 +64,14 @@ Buka `.env`, ganti `PASSWORD_ANDA` dengan password PostgreSQL kamu. Nama databas
 
 ```
 DATABASE_URL="postgresql://postgres:PASSWORD_ANDA@localhost:5432/inventaris?schema=public"
+JWT_SECRET="ganti-dengan-secret-acak-yang-kuat"
+GEMINI_API_KEY=""
+GEMINI_MODEL="gemini-2.5-flash"
 ```
 
 Jika password mengandung karakter khusus seperti `@`, `#`, atau `/`, tulis dalam bentuk URL-encoded (`@` menjadi `%40`).
+
+Untuk mengaktifkan chatbot, buat API key Gemini melalui [Google AI Studio](https://aistudio.google.com/app/apikey), lalu isi nilai `GEMINI_API_KEY` di `.env`. Jangan tempelkan API key di kode frontend, chat, atau Git. Tanpa API key, aplikasi tetap dapat berjalan tetapi chatbot belum dapat menjawab. Chatbot dapat menjawab pertanyaan inventaris menggunakan data produk, harga, stok, dan kategori yang dibaca backend dari database. Data inventaris yang relevan dikirim ke Gemini untuk menyusun jawaban. Chatbot hanya-baca dan tidak dapat mengubah data.
 
 **Cek:** `dir -Force` menampilkan file `.env`. File ini **jangan** dibagikan atau di-commit.
 
@@ -155,3 +160,6 @@ Buka **http://localhost:5173** di browser (harus persis alamat ini).
 | Jalankan backend | `inventaris-be` | `npm run start:dev` |
 | Lihat isi database | `inventaris-be` | `npx prisma studio` |
 | Jalankan frontend | `inventaris-fe` | `npm run dev` |
+
+Untuk langkah menjalankan frontend dan backend bersamaan serta deploy ke
+Vercel, lihat [panduan deploy Vercel](./inventaris-web/DEPLOY-VERCEL.md).

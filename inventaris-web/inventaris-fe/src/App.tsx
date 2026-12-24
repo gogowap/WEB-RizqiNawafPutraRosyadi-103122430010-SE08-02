@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "./api";
+import type { ChatMessage } from "./api";
 import AuthPage from "./AuthPage";
 import { clearSession, getEmail, getToken, UNAUTHORIZED_EVENT } from "./auth";
 import type { Category, Product, ProductInput } from "./types";
@@ -43,6 +44,10 @@ function Inventory({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState("");
+  const [chatError, setChatError] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
 
   async function loadCategories() {
     setCategories(await api.getCategories());
@@ -129,6 +134,34 @@ function Inventory({
     }
   }
 
+  async function handleChatSubmit(e: FormEvent) {
+    e.preventDefault();
+    const content = chatInput.trim();
+    if (!content || chatLoading) return;
+
+    const messages = [...chatMessages, { role: "user" as const, content }].slice(
+      -12,
+    );
+    setChatMessages(messages);
+    setChatInput("");
+    setChatError("");
+    setChatLoading(true);
+
+    try {
+      const result = await api.chat(messages);
+      setChatMessages((current) =>
+        [
+          ...current,
+          { role: "assistant" as const, content: result.reply },
+        ].slice(-12),
+      );
+    } catch (err) {
+      setChatError(toMessage(err));
+    } finally {
+      setChatLoading(false);
+    }
+  }
+
   async function handleDeleteCategory(c: Category) {
     if (!confirm(`Hapus kategori "${c.name}"?`)) return;
     setError("");
@@ -184,6 +217,52 @@ function Inventory({
           ))}
           {categories.length === 0 && <em>Belum ada kategori.</em>}
         </div>
+      </section>
+
+      <section className="card chat-card">
+        <h2>Asisten AI Inventaris</h2>
+        <p className="muted">
+          Tanyakan stok, harga, produk, kategori, atau cara menggunakan
+          aplikasi. Asisten hanya membaca inventaris dan tidak dapat
+          mengubahnya. Data relevan dikirim ke Gemini untuk menyusun jawaban.
+        </p>
+        <div className="chat-messages" aria-live="polite" aria-label="Percakapan">
+          {chatMessages.length === 0 && (
+            <p className="chat-welcome">
+              Halo! Saya bisa membantu melihat informasi stok, harga, produk,
+              kategori, dan cara menggunakan aplikasi.
+            </p>
+          )}
+          {chatMessages.map((message, index) => (
+            <p
+              className={`chat-message ${message.role}`}
+              key={`${index}-${message.role}`}
+            >
+              <strong>{message.role === "user" ? "Anda" : "Asisten"}:</strong>{" "}
+              {message.content}
+            </p>
+          ))}
+          {chatLoading && (
+            <p className="chat-status" role="status">
+              Asisten sedang menyiapkan jawaban...
+            </p>
+          )}
+        </div>
+        {chatError && <p className="chat-error">{chatError}</p>}
+        <form className="chat-form" onSubmit={handleChatSubmit}>
+          <textarea
+            aria-label="Pesan untuk asisten AI"
+            maxLength={1000}
+            placeholder="Contoh: Berapa stok produk Teh Hijau?"
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            required
+            rows={2}
+          />
+          <button type="submit" disabled={chatLoading || !chatInput.trim()}>
+            Kirim
+          </button>
+        </form>
       </section>
 
       <section className="card">
