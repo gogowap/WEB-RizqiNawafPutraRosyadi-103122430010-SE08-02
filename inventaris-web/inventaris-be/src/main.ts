@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
-async function bootstrap() {
+export async function createApp() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
@@ -22,6 +22,14 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  return app;
+}
+
+async function bootstrap() {
+  const app = await createApp();
   await app.listen(Number(process.env.PORT ?? 3001));
 }
-void bootstrap();
+
+if (!process.env.VERCEL) {
+  void bootstrap();
+}
